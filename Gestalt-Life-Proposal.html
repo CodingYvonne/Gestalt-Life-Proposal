@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>完形生活提案 - Gestalt Life Proposal</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 設定字體為 Inter，並加入中文支援 (改為 Noto Serif TC / 思源宋體) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Serif+TC:wght@200..900&display=swap');
+        body {
+            /* 主要字體從 Noto Sans TC 改為 Noto Serif TC (明體/宋體) */
+            font-family: 'Noto Serif TC', 'Inter', serif; 
+            /* 🎨 根據使用者要求，App 整體底色改為 #A47963 */
+            background-color: #A47963; 
+        }
+        .task-type-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+        }
+        
+        /* 🎨 將所有原深青色 (#074F57) 的地方改為 #A47963 */
+        .bg-primary-dark { background-color: #A47963; } 
+        .hover\:bg-primary-dark-hover:hover { background-color: #926A57; }
+        
+        /* Accent Medium 現在與 Primary Dark 顏色相同 */
+        .bg-accent-medium { background-color: #A47963; } 
+        .hover\:bg-accent-medium-hover:hover { background-color: #926A57; }
+        
+        .bg-ground-soft { background-color: #93B48B; }
+        .hover\:bg-ground-soft-hover:hover { background-color: #7a9973; }
+        
+        /* 🎨 文字顏色改為 #A47963 */
+        .text-primary-dark { color: #A47963; } 
+        .text-accent-medium { color: #A47963; } 
+        
+        .border-ground-soft { border-color: #93B48B; }
+        .bg-very-light-green { background-color: #f0f5ee; }
+
+        /* 隱藏/顯示視圖的基礎樣式 */
+        .view { display: none; }
+        .view.active { display: block; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- 主應用程式容器 (背景為白色，在 #A47963 底色上清晰浮現) -->
+    <div id="app-container" class="w-full max-w-lg bg-white rounded-3xl shadow-xl overflow-hidden transform transition-all duration-300">
+        
+        <!-- 標題區 (BG: #A47963) -->
+        <header class="bg-primary-dark p-6">
+            <h1 class="text-3xl font-extrabold text-white text-center">完形生活提案</h1>
+            <p class="text-sm text-gray-200 text-center mt-1">Gestalt Life Proposal</p>
+        </header>
+
+        <!-- 內容顯示區 -->
+        <main class="p-6 md:p-8">
+            
+            <!-- 視圖容器 -->
+            <div id="views-container" class="space-y-6">
+
+                <!-- 1. 起始畫面 (VIEW_HOME) -->
+                <div id="view-home" class="view active">
+                    <div class="min-h-[150px] flex flex-col justify-center items-center text-center p-6 rounded-xl transition-all duration-500">
+                        <p class="text-xl text-gray-700 font-semibold mb-6">歡迎來到完形覺察的此刻。</p>
+                        
+                        <!-- 導覽按鈕 -->
+                        <div class="space-y-4 w-full">
+                            <!-- 🎨 BG: #93B48B, Text: White (依據要求) -->
+                            <button onclick="switchView('random-tools')" class="w-full px-4 py-3 bg-ground-soft text-white font-bold text-lg rounded-xl shadow-lg hover:bg-ground-soft-hover transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
+                                我想隨機獲得行動指令
+                            </button>
+                            <!-- 🎨 BG: #A47963 -->
+                            <button onclick="switchView('ai-interaction')" class="w-full px-4 py-3 bg-accent-medium text-white font-bold text-lg rounded-xl shadow-lg hover:bg-accent-medium-hover transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
+                                我想寫下煩惱
+                            </button>
+                        </div>
+
+                        <p class="text-sm text-gray-500 mt-6">請選擇你當下想做的覺察練習。</p>
+                    </div>
+                </div>
+
+                <!-- 2. 隨機指令畫面 (VIEW_RANDOM_TOOLS) -->
+                <div id="view-random-tools" class="view">
+                    <!-- 顯示卡片 -->
+                    <div id="display-card-random" class="min-h-[150px] flex flex-col justify-center items-center text-center bg-very-light-green border border-ground-soft p-6 rounded-xl shadow-inner transition-all duration-500">
+                        <div id="message-content-random">
+                            <p class="text-lg text-gray-500 mb-4">請選擇下方指令，開始覺察。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 按鈕操作區 -->
+                    <div class="mt-6 space-y-4">
+                        <!-- 核心功能一：大師的神來一筆 (BG: #A47963) -->
+                        <button id="quote-button" class="w-full flex items-center justify-center px-4 py-3 bg-primary-dark text-white font-bold text-lg rounded-xl shadow-lg hover:bg-primary-dark-hover transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-[#93B48B]">
+                            <span class="mr-2 text-xl">✨</span> 大師的「神來一筆」
+                        </button>
+                        
+                        <!-- 核心功能二：覺察行動指令 (BG: #93B48B, Text: #A47963) -->
+                        <button id="task-button" class="w-full flex items-center justify-center px-4 py-3 bg-ground-soft text-accent-medium font-bold text-lg rounded-xl shadow-lg hover:bg-ground-soft-hover transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-[#a8c99f]">
+                            <span class="mr-2 text-xl">🌪️</span> 我現在很亂！ (覺察行動指令)
+                        </button>
+                    </div>
+                    
+                    <button onclick="switchView('home', 'random')" class="mt-6 w-full text-sm text-gray-500 hover:text-primary-dark transition duration-150 py-2 rounded-lg border border-gray-300 hover:border-primary-dark">← 返回起始頁</button>
+                </div>
+
+                <!-- 3. 煩惱互動畫面 (VIEW_AI_INTERACTION) -->
+                <div id="view-ai-interaction" class="view">
+                    <!-- 顯示卡片 (用於顯示 AI 回應) -->
+                    <div id="display-card-ai" class="min-h-[150px] flex flex-col justify-center items-center text-center bg-very-light-green border border-ground-soft p-6 rounded-xl shadow-inner transition-all duration-500">
+                        <div id="message-content-ai">
+                            <p class="text-lg text-gray-500 mb-4">完形引導者正在等候您的此刻。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 互動輸入區域 -->
+                    <div class="mt-6 space-y-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
+                        <label for="user-concern" class="block text-sm font-bold text-gray-700">💬 寫下你現在的煩惱或當下感受：</label>
+                        <!-- 🎨 輸入框 focus 顏色改為 #A47963 -->
+                        <textarea id="user-concern" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[#A47963] focus:border-[#A47963] transition duration-150 text-gray-800" placeholder="例如：我對期末報告感到非常焦慮，覺得自己做不到..."></textarea>
+                        <!-- 提交按鈕 (BG: #A47963) -->
+                        <button id="submit-concern-button" class="w-full flex items-center justify-center px-4 py-3 bg-accent-medium text-white font-bold text-lg rounded-xl shadow-lg hover:bg-accent-medium-hover transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-[#93B48B] disabled:opacity-50" disabled>
+                            <div id="concern-spinner" class="hidden animate-spin h-5 w-5 mr-3 border-2 border-white border-t-transparent rounded-full"></div>
+                            <span id="concern-button-text">接收完形回應 (Get Gestalt Response)</span>
+                        </button>
+                    </div>
+                    
+                    <!-- 錯誤/提示訊息 -->
+                    <div id="status-message" class="mt-4 text-center text-sm text-red-500 hidden"></div>
+
+                    <button onclick="switchView('home', 'ai')" class="mt-6 w-full text-sm text-gray-500 hover:text-primary-dark transition duration-150 py-2 rounded-lg border border-gray-300 hover:border-primary-dark">← 返回起始頁</button>
+                </div>
+
+            </div>
+
+        </main>
+        <!-- Footer 移除，按鈕已移至各視圖內 -->
+
+    </div>
+
+    <script>
+        // === 完形名言數據 (核心功能一) ===
+        const gestaltQuotes = [
+            "我做我的事，你做你的事。",
+            "失去理智，找回感官。 (Lose your mind and come to your senses.)",
+            "焦慮是從『現在』到『未來』之間的縫隙。",
+            "活在當下。",
+            "責任，是你可以回應的能力。",
+            "唯有體驗才能了解。",
+            "覺察即療癒。",
+            "完成未竟事務。",
+            "接觸與退縮的節奏。",
+            "從『應該』轉向『是』。"
+        ];
+
+        // === 覺察行動指令數據 (核心功能二) ===
+        const awarenessTasks = [
+            { 
+                type: '感官覺察', 
+                color: 'bg-[#f0f5ee] text-accent-medium', // 柔和綠 + #A47963 字
+                tasks: [
+                    "閉上眼，找出空氣中三種不同的味道。",
+                    "專注聆聽周遭最微弱的聲音，持續 30 秒。",
+                    "輕輕觸摸你的指尖，感受它們的溫度和紋理。",
+                    "舔一下嘴唇，感受口中的唾液和溫度。"
+                ] 
+            },
+            { 
+                type: '身體覺察', 
+                color: 'bg-[#d0e6ec] text-accent-medium', // 淺青色 + #A47963 字
+                tasks: [
+                    "現在深吸一口氣，感受氣體是停在胸口還是進到肚子？",
+                    "緩慢地聳起你的肩膀，然後讓它們完全放鬆，重複三次。",
+                    "將你的注意力放在左腳腳趾，感受它們與地面的接觸。",
+                    "動一動你最僵硬的部位，然後告訴它：『謝謝你為我承載的壓力。』"
+                ] 
+            },
+            { 
+                type: '環境接觸', 
+                color: 'bg-[#fcf5e0] text-accent-medium', // 淺黃土色 + #A47963 字
+                tasks: [
+                    "找出身邊 5 個藍色的東西，並觸摸其中一個。",
+                    "看著你前方的一個物體，描述它的邊界和背景的關係。",
+                    "在心中為你身邊的一件物品命名，並說出它現在對你的意義。",
+                    "找一個光源，凝視它一秒鐘，然後閉上眼感受殘影。"
+                ] 
+            },
+            { 
+                type: '語意轉化', 
+                color: 'bg-[#e6e0f3] text-accent-medium', // 淺紫土色 + #A47963 字
+                tasks: [
+                    "把你剛剛說的『我不能...』改成『我不願意...』，再說一次感受看看。",
+                    "將你現在最常使用的動詞改為一個更主動的動詞，並寫下來。",
+                    "說出『我選擇...』來描述你今天的某個行動，取代『我必須...』。",
+                    "將你現在最困擾的問題，以『這是一個...』開頭的句子來描述。"
+                ] 
+            }
+        ];
+
+        // === DOM 元素獲取 ===
+        // Random Tools View elements
+        const displayCardRandom = document.getElementById('display-card-random');
+        const messageContentRandom = document.getElementById('message-content-random');
+        const quoteButton = document.getElementById('quote-button');
+        const taskButton = document.getElementById('task-button');
+        
+        // AI Interaction View elements
+        const displayCardAI = document.getElementById('display-card-ai');
+        const messageContentAI = document.getElementById('message-content-ai');
+        const userConcernInput = document.getElementById('user-concern');
+        const submitConcernButton = document.getElementById('submit-concern-button');
+        const concernSpinner = document.getElementById('concern-spinner');
+        const concernButtonText = document.getElementById('concern-button-text');
+        const statusMessage = document.getElementById('status-message');
+
+        // View Containers
+        const viewHome = document.getElementById('view-home');
+        const viewRandomTools = document.getElementById('view-random-tools');
+        const viewAIInteraction = document.getElementById('view-ai-interaction');
+
+        // === 視圖切換邏輯 ===
+        const views = {
+            'home': viewHome,
+            'random-tools': viewRandomTools,
+            'ai-interaction': viewAIInteraction
+        };
+
+        function switchView(targetViewName, sourceViewName = null) {
+            // 隱藏所有視圖
+            Object.values(views).forEach(view => view.classList.remove('active'));
+            
+            // 顯示目標視圖
+            const targetView = views[targetViewName];
+            if (targetView) {
+                targetView.classList.add('active');
+            }
+
+            // 清理狀態（可選：例如回到 Home 時重置卡片內容）
+            if (targetViewName === 'home') {
+                if (sourceViewName === 'random') {
+                    messageContentRandom.innerHTML = '<p class="text-lg text-gray-500 mb-4">請選擇下方指令，開始覺察。</p>';
+                } else if (sourceViewName === 'ai') {
+                    messageContentAI.innerHTML = '<p class="text-lg text-gray-500 mb-4">完形引導者正在等候您的此刻。</p>';
+                    userConcernInput.value = ''; // 清空輸入
+                    submitConcernButton.disabled = true; // 禁用按鈕
+                    statusMessage.classList.add('hidden'); // 隱藏錯誤訊息
+                }
+            }
+        }
+        
+        // === Gemini API 相關設定 ===
+        const MODEL_NAME = "gemini-2.5-flash-preview-09-2025";
+        // 如果遇到 403 (權限不足) 錯誤，請在下方的雙引號內貼上您的 Gemini API Key。
+        // 範例: const apiKey = "AIzaSy...your...key...here";
+        const apiKey = "AIzaSyBMql-sCbnCwE-aHvHcvdEovOr0UtNM6_E"; 
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`;
+
+        // 完形引導者的系統指令 (關鍵)
+        const SYSTEM_PROMPT = "你是一位完形治療引導者（Gestalt Facilitator）。你的任務是根據使用者描述的煩惱或當下感受，給出一個**簡短、專注於此刻覺察**的回應。你的回應必須：1. 使用**繁體中文**。2. **不給予建議或解釋**。3. 僅引導使用者將注意力帶回**當下的感官體驗、情緒、或身體感受**。4. 使用**『我』語言**（例如：我聽到你說...）來回應，展現臨在。範例回覆：『我聽到你說到焦慮，當你感覺到它時，你身體的哪個部位最緊繃？請深呼吸，然後單純地去感受那個緊繃。』";
+        
+        // === API 輔助函數 (含指數退避) ===
+        async function fetchWithExponentialBackoff(url, options, retries = 5, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return await response.json();
+                    } else if (response.status === 429) { // Rate limit exceeded
+                        if (i === retries - 1) throw new Error("API請求失敗，已達重試上限。");
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Exponential backoff
+                    } else {
+                        // 處理 403 錯誤，並拋出詳細訊息
+                        const errorBody = await response.text();
+                        throw new Error(`API響應錯誤：${response.status} - ${errorBody}`);
+                    }
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        /**
+         * 呼叫 Gemini API 產生完形回應
+         * @param {string} userQuery 使用者輸入的煩惱
+         */
+        async function callGeminiAPI(userQuery) {
+            statusMessage.classList.add('hidden'); // 隱藏錯誤訊息
+            
+            const payload = {
+                contents: [{ parts: [{ text: `我的煩惱是：${userQuery}` }] }],
+                systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            };
+
+            const options = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            };
+
+            try {
+                const result = await fetchWithExponentialBackoff(API_URL, options);
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    return text;
+                } else {
+                    throw new Error("模型未能產生有效回應。");
+                }
+            } catch (error) {
+                console.error("Gemini API 呼叫錯誤:", error);
+                statusMessage.textContent = `完形引導者回應失敗: ${error.message}`;
+                statusMessage.classList.remove('hidden');
+                return "抱歉，目前無法提供完形回應。請稍後再試，或者選擇上方的隨機指令。";
+            }
+        }
+
+        // === 核心功能函數 (隨機工具視圖) ===
+        
+        /**
+         * 顯示隨機的完形名言
+         */
+        function showRandomQuote() {
+            try {
+                const randomIndex = Math.floor(Math.random() * gestaltQuotes.length);
+                const quote = gestaltQuotes[randomIndex];
+
+                messageContentRandom.innerHTML = `
+                    <p class="task-type-badge bg-[#d0e6ec] text-accent-medium mb-4 inline-block">大師的「神來一筆」</p>
+                    <p class="text-2xl font-semibold text-gray-800 leading-relaxed transition-opacity duration-300 opacity-0">${quote}</p>
+                `;
+                
+                setTimeout(() => {
+                    const quoteElement = messageContentRandom.querySelector('p:last-child');
+                    if(quoteElement) quoteElement.classList.remove('opacity-0');
+                }, 50);
+
+            } catch (error) {
+                console.error("顯示名言時發生錯誤:", error);
+            }
+        }
+
+        /**
+         * 顯示隨機的覺察行動指令
+         */
+        function showAwarenessTask() {
+            try {
+                const randomTypeIndex = Math.floor(Math.random() * awarenessTasks.length);
+                const taskGroup = awarenessTasks[randomTypeIndex];
+
+                const randomTaskIndex = Math.floor(Math.random() * taskGroup.tasks.length);
+                const task = taskGroup.tasks[randomTaskIndex];
+
+                messageContentRandom.innerHTML = `
+                    <p class="task-type-badge ${taskGroup.color} mb-4 inline-block">${taskGroup.type} (Gestalt Task)</p>
+                    <p class="text-xl font-bold text-gray-800 leading-relaxed transition-opacity duration-300 opacity-0">${task}</p>
+                    <p class="text-sm text-gray-500 mt-4">👉 請現在就執行此任務，在執行中保持全然的覺察。</p>
+                `;
+
+                setTimeout(() => {
+                    const taskElement = messageContentRandom.querySelector('p:nth-child(2)');
+                    if(taskElement) taskElement.classList.remove('opacity-0');
+                }, 50);
+
+            } catch (error) {
+                console.error("顯示覺察行動指令時發生錯誤:", error);
+            }
+        }
+        
+        // === 核心功能函數 (AI 互動視圖) ===
+
+        /**
+         * 處理使用者提交的煩惱，並呼叫 API 取得回應
+         */
+        async function handleConcernSubmission() {
+            const concern = userConcernInput.value.trim();
+            if (concern.length < 5) {
+                statusMessage.textContent = "請至少輸入 5 個字來描述您的煩惱。";
+                statusMessage.classList.remove('hidden');
+                return;
+            }
+
+            // 1. UI 狀態設定為載入中
+            submitConcernButton.disabled = true;
+            concernSpinner.classList.remove('hidden');
+            concernButtonText.textContent = '思考中...';
+            
+            messageContentAI.innerHTML = `
+                <div class="flex items-center justify-center h-20">
+                    <!-- 🎨 spinner 顏色為 #A47963 -->
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#A47963]"></div>
+                </div>
+                <p class="text-lg text-gray-500 mt-4">完形引導者正在為您捕捉此刻的焦點...</p>
+            `;
+
+            // 2. 呼叫 API
+            const responseText = await callGeminiAPI(concern);
+
+            // 3. 顯示回應
+            messageContentAI.innerHTML = `
+                <!-- 🎨 badge 文字顏色為 #A47963 -->
+                <p class="task-type-badge bg-[#d0e6ec] text-accent-medium mb-4 inline-block">AI 完形引導者回應</p>
+                <p class="text-xl font-semibold text-gray-800 leading-relaxed whitespace-pre-wrap transition-opacity duration-300 opacity-0">${responseText}</p>
+                <p class="text-sm text-gray-500 mt-4">👉 你的覺察就在此刻，請單純地去經驗它。</p>
+            `;
+            
+            setTimeout(() => {
+                const responseElement = messageContentAI.querySelector('p:nth-child(2)');
+                if(responseElement) responseElement.classList.remove('opacity-0');
+            }, 50);
+
+            // 4. UI 狀態恢復
+            submitConcernButton.disabled = false;
+            concernSpinner.classList.add('hidden');
+            concernButtonText.textContent = '接收完形回應 (Get Gestalt Response)';
+            // 不清空輸入框，讓使用者可以微調煩惱再次提問
+        }
+
+        /**
+         * 初始化事件監聽器
+         */
+        function initListeners() {
+            // Random Tools View Listeners
+            quoteButton.addEventListener('click', showRandomQuote);
+            taskButton.addEventListener('click', showAwarenessTask);
+
+            // AI Interaction View Listeners
+            userConcernInput.addEventListener('input', () => {
+                // 輸入超過 5 個字時，啟用按鈕
+                submitConcernButton.disabled = userConcernInput.value.trim().length < 5;
+            });
+            submitConcernButton.addEventListener('click', handleConcernSubmission);
+        }
+        
+        // Tailwind 額外動畫定義 (脈衝效果)
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse-once {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.03); }
+            }
+            .animate-pulse-once {
+                animation: pulse-once 0.3s ease-in-out;
+            }
+        `;
+        document.head.appendChild(style);
+
+
+        // 應用程式啟動
+        window.onload = initListeners;
+
+    </script>
+</body>
+</html>
